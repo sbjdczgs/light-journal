@@ -1,60 +1,38 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const app = document.querySelector<HTMLDivElement>('#app')!
 
-<div class="ticks"></div>
+app.innerHTML = `
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark">影</span>
+      <div>
+        <h1>光影手账</h1>
+        <p class="tagline">不帮你修成网红照，只帮你下一张拍得更好。</p>
+      </div>
+    </div>
+  </header>
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+  <main class="home">
+    <section class="intro">
+      <h2>拍完一张，学到一个。</h2>
+      <p>选一张你刚拍的照片。我们会找出这一张最值得改的一个问题，告诉你为什么，并用「示范编辑」让你看到改完的样子。</p>
+    </section>
 
-<div class="ticks"></div>
-<section id="spacer"></section>
+    <section class="card">
+      <div class="card-head"><span>最近一张</span><span class="badge">下一步接入</span></div>
+      <div class="placeholder">
+        <p>还没有照片</p>
+        <span>下一步会在这里放「选择照片」</span>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step"><b>1</b><span>拍 / 选一张照片</span></div>
+      <div class="step"><b>2</b><span>看分析 · 读一句诊断</span></div>
+      <div class="step"><b>3</b><span>照着改一处，看前后对比</span></div>
+    </section>
+  </main>
+
+  <footer class="foot">v0.1 开发中 · 端侧分析 · 照片不会离开这台设备</footer>
 `
-
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
