@@ -6,6 +6,8 @@ export const THRESHOLDS = {
   brightAbove: 0.72,
   /** 过曝像素占比高于它算「过曝偏多」 */
   overexposedRatio: 0.08,
+  /** 拉普拉斯方差低于它算「偏糊」（0–255 灰度尺度，初版待标定） */
+  sharpBelow: 60,
   /** 分析前把图片缩放到最长边不超过这个值 */
   maxAnalysisSide: 1024,
 } as const

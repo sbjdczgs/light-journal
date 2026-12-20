@@ -2,6 +2,7 @@ import './style.css'
 import { drawScaled, fitSize, loadImageFile, readPixels, type LoadedImage } from './analysis/image'
 import { analyzeExposure, lumaFromRgba } from './analysis/exposure'
 import { THRESHOLDS } from './rules/thresholds'
+import { grayFromRgba, laplacianVariance } from './analysis/sharpness'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
@@ -38,6 +39,7 @@ app.innerHTML = `
       <div class="analysis" id="analysis" hidden>
         <div class="metric"><span>平均亮度</span><b id="m-brightness">—</b><em id="m-bright-verdict"></em></div>
         <div class="metric"><span>过曝占比</span><b id="m-over">—</b><em id="m-over-verdict"></em></div>
+        <div class="metric"><span>清晰度</span><b id="m-sharp">—</b><em id="m-sharp-verdict"></em></div>
       </div>
     </section>
 
@@ -61,6 +63,8 @@ const mBrightness = document.querySelector<HTMLElement>('#m-brightness')!
 const mBrightVerdict = document.querySelector<HTMLElement>('#m-bright-verdict')!
 const mOver = document.querySelector<HTMLElement>('#m-over')!
 const mOverVerdict = document.querySelector<HTMLElement>('#m-over-verdict')!
+const mSharp = document.querySelector<HTMLElement>('#m-sharp')!
+const mSharpVerdict = document.querySelector<HTMLElement>('#m-sharp-verdict')!
 
 let currentUrl: string | null = null
 
@@ -95,6 +99,14 @@ async function showPhoto(file: File) {
     const overVerdict = exposure.overexposed > THRESHOLDS.overexposedRatio ? '过曝偏多' : '正常'
     mOverVerdict.textContent = overVerdict
     mOverVerdict.classList.toggle('warn', overVerdict !== '正常')
+    
+    // 清晰度：拉普拉斯方差（同一张缩放图、同一份像素）
+    const pixels = readPixels(canvas)
+    const sharpVar = laplacianVariance(grayFromRgba(pixels.data), canvas.width, canvas.height)
+    mSharp.textContent = sharpVar.toFixed(1)
+    const sharpVerdict = sharpVar < THRESHOLDS.sharpBelow ? '偏糊' : '正常'
+    mSharpVerdict.textContent = sharpVerdict
+    mSharpVerdict.classList.toggle('warn', sharpVerdict !== '正常')
 
     analysisBox.hidden = false
   } catch {
