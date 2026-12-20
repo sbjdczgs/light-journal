@@ -12,7 +12,11 @@
 
 ## 怎么跑
 
-（v0.1 开发中，跑起来的命令会写在这里）
+```bash
+npm install
+npm run dev      # 开发：http://localhost:5173/
+npm test         # 单元测试（Vitest）
+npm run build    # 生产构建，输出到 dist/
 
 ## 技术方案
 
