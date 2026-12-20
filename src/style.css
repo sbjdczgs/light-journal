@@ -87,3 +87,15 @@ body {
 }
 .preview { display: block; width: 100%; height: auto; border-radius: 14px; }
 .photo-info { margin: 10px 0 0; font-size: 12px; color: var(--muted); min-height: 18px; }
+
+.analysis { margin-top: 12px; display: grid; gap: 6px; }
+
+.metric {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 8px 10px; border-radius: 12px; background: var(--paper);
+  font-size: 13px;
+}
+.metric span { color: var(--muted); }
+.metric b { font-variant-numeric: tabular-nums; }
+.metric em { margin-left: auto; font-style: normal; color: var(--muted); font-size: 12px; }
+.metric em.warn { color: var(--accent); font-weight: 600; }

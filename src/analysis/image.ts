@@ -32,3 +32,22 @@ export async function loadImageFile(file: File): Promise<LoadedImage> {
   }
   return { image, url }
 }
+
+/** 把图片等比缩放到最长边 ≤ maxSide，画到一个离屏 canvas 上并返回它 */
+export function drawScaled(image: HTMLImageElement, maxSide = 1024): HTMLCanvasElement {
+  const { width, height } = fitSize(image.naturalWidth, image.naturalHeight, maxSide)
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new Error('浏览器不支持 Canvas 2D')
+  ctx.drawImage(image, 0, 0, width, height)
+  return canvas
+}
+
+/** 读出 canvas 的像素（每个像素 4 个字节：R G B A） */
+export function readPixels(canvas: HTMLCanvasElement): ImageData {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('浏览器不支持 Canvas 2D')
+  return ctx.getImageData(0, 0, canvas.width, canvas.height)
+}

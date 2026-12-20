@@ -1,5 +1,7 @@
 import './style.css'
-import { fitSize, loadImageFile, type LoadedImage } from './analysis/image'
+import { drawScaled, fitSize, loadImageFile, readPixels, type LoadedImage } from './analysis/image'
+import { analyzeExposure, lumaFromRgba } from './analysis/exposure'
+import { THRESHOLDS } from './rules/thresholds'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
@@ -33,6 +35,10 @@ app.innerHTML = `
       <input id="pick-input" type="file" accept="image/*" hidden />
       <input id="shoot-input" type="file" accept="image/*" capture="environment" hidden />
       <p class="photo-info" id="photo-info"></p>
+      <div class="analysis" id="analysis" hidden>
+        <div class="metric"><span>平均亮度</span><b id="m-brightness">—</b><em id="m-bright-verdict"></em></div>
+        <div class="metric"><span>过曝占比</span><b id="m-over">—</b><em id="m-over-verdict"></em></div>
+      </div>
     </section>
 
     <section class="steps">
@@ -50,24 +56,47 @@ const badge = document.querySelector<HTMLSpanElement>('#photo-badge')!
 const info = document.querySelector<HTMLParagraphElement>('#photo-info')!
 const pickInput = document.querySelector<HTMLInputElement>('#pick-input')!
 const shootInput = document.querySelector<HTMLInputElement>('#shoot-input')!
+const analysisBox = document.querySelector<HTMLDivElement>('#analysis')!
+const mBrightness = document.querySelector<HTMLElement>('#m-brightness')!
+const mBrightVerdict = document.querySelector<HTMLElement>('#m-bright-verdict')!
+const mOver = document.querySelector<HTMLElement>('#m-over')!
+const mOverVerdict = document.querySelector<HTMLElement>('#m-over-verdict')!
 
 let currentUrl: string | null = null
 
 async function showPhoto(file: File) {
   info.textContent = '读取照片中…'
+  analysisBox.hidden = true
   try {
     const loaded: LoadedImage = await loadImageFile(file)
     const { image } = loaded
     if (currentUrl) URL.revokeObjectURL(currentUrl)
     currentUrl = loaded.url
 
-    const analysisSize = fitSize(image.naturalWidth, image.naturalHeight, 1024)
+    const analysisSize = fitSize(image.naturalWidth, image.naturalHeight, THRESHOLDS.maxAnalysisSide)
     slot.classList.add('has-photo')
     image.className = 'preview'
     image.alt = '刚选的照片'
     slot.replaceChildren(image)
     badge.textContent = '已选择'
-    info.textContent = `原图 ${image.naturalWidth}×${image.naturalHeight} · 分析尺寸 ${analysisSize.width}×${analysisSize.height}（最长边 1024）`
+    info.textContent = `原图 ${image.naturalWidth}×${image.naturalHeight} · 分析尺寸 ${analysisSize.width}×${analysisSize.height}（最长边 ${THRESHOLDS.maxAnalysisSide}）`
+
+    // 端侧曝光分析：缩放 → 画到 canvas → 读像素 → 亮度 → 两项指标
+    const canvas = drawScaled(image, THRESHOLDS.maxAnalysisSide)
+    const exposure = analyzeExposure(lumaFromRgba(readPixels(canvas).data))
+
+    mBrightness.textContent = exposure.brightness.toFixed(2)
+    const brightVerdict = exposure.brightness < THRESHOLDS.darkBelow ? '偏暗'
+      : exposure.brightness > THRESHOLDS.brightAbove ? '偏亮' : '正常'
+    mBrightVerdict.textContent = brightVerdict
+    mBrightVerdict.classList.toggle('warn', brightVerdict !== '正常')
+
+    mOver.textContent = `${(exposure.overexposed * 100).toFixed(1)}%`
+    const overVerdict = exposure.overexposed > THRESHOLDS.overexposedRatio ? '过曝偏多' : '正常'
+    mOverVerdict.textContent = overVerdict
+    mOverVerdict.classList.toggle('warn', overVerdict !== '正常')
+
+    analysisBox.hidden = false
   } catch {
     info.textContent = '这个文件好像不是图片，换一张试试。'
   }
@@ -80,6 +109,6 @@ for (const input of [pickInput, shootInput]) {
   input.addEventListener('change', () => {
     const file = input.files?.[0]
     if (file) void showPhoto(file)
-    input.value = '' // 允许再次选同一张
+    input.value = ''
   })
 }
