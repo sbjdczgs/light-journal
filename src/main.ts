@@ -1,4 +1,5 @@
 import './style.css'
+import { fitSize, loadImageFile, type LoadedImage } from './analysis/image'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
@@ -20,11 +21,18 @@ app.innerHTML = `
     </section>
 
     <section class="card">
-      <div class="card-head"><span>最近一张</span><span class="badge">下一步接入</span></div>
-      <div class="placeholder">
+      <div class="card-head"><span>最近一张</span><span class="badge" id="photo-badge">未选择</span></div>
+      <div class="placeholder" id="photo-slot">
         <p>还没有照片</p>
-        <span>下一步会在这里放「选择照片」</span>
+        <span>选一张，或现在拍一张</span>
       </div>
+      <div class="actions">
+        <button class="btn primary" id="pick-btn" type="button">选择照片</button>
+        <button class="btn" id="shoot-btn" type="button">拍一张</button>
+      </div>
+      <input id="pick-input" type="file" accept="image/*" hidden />
+      <input id="shoot-input" type="file" accept="image/*" capture="environment" hidden />
+      <p class="photo-info" id="photo-info"></p>
     </section>
 
     <section class="steps">
@@ -36,3 +44,42 @@ app.innerHTML = `
 
   <footer class="foot">v0.1 开发中 · 端侧分析 · 照片不会离开这台设备</footer>
 `
+
+const slot = document.querySelector<HTMLDivElement>('#photo-slot')!
+const badge = document.querySelector<HTMLSpanElement>('#photo-badge')!
+const info = document.querySelector<HTMLParagraphElement>('#photo-info')!
+const pickInput = document.querySelector<HTMLInputElement>('#pick-input')!
+const shootInput = document.querySelector<HTMLInputElement>('#shoot-input')!
+
+let currentUrl: string | null = null
+
+async function showPhoto(file: File) {
+  info.textContent = '读取照片中…'
+  try {
+    const loaded: LoadedImage = await loadImageFile(file)
+    const { image } = loaded
+    if (currentUrl) URL.revokeObjectURL(currentUrl)
+    currentUrl = loaded.url
+
+    const analysisSize = fitSize(image.naturalWidth, image.naturalHeight, 1024)
+    slot.classList.add('has-photo')
+    image.className = 'preview'
+    image.alt = '刚选的照片'
+    slot.replaceChildren(image)
+    badge.textContent = '已选择'
+    info.textContent = `原图 ${image.naturalWidth}×${image.naturalHeight} · 分析尺寸 ${analysisSize.width}×${analysisSize.height}（最长边 1024）`
+  } catch {
+    info.textContent = '这个文件好像不是图片，换一张试试。'
+  }
+}
+
+document.querySelector<HTMLButtonElement>('#pick-btn')!.addEventListener('click', () => pickInput.click())
+document.querySelector<HTMLButtonElement>('#shoot-btn')!.addEventListener('click', () => shootInput.click())
+
+for (const input of [pickInput, shootInput]) {
+  input.addEventListener('change', () => {
+    const file = input.files?.[0]
+    if (file) void showPhoto(file)
+    input.value = '' // 允许再次选同一张
+  })
+}

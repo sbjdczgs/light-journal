@@ -69,3 +69,21 @@ body {
 }
 
 .foot { padding: 18px 22px 26px; font-size: 11.5px; color: var(--muted); }
+
+.actions { display: flex; gap: 10px; margin-top: 12px; }
+
+.btn {
+  border: 1px solid var(--ink); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-family: inherit;
+  cursor: pointer; transition: background .15s ease, color .15s ease;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: #000; }
+
+.placeholder.has-photo {
+  border: 0; padding: 0; min-height: 0; display: block; overflow: hidden;
+  border-radius: 14px; background: #eceae3;
+}
+.preview { display: block; width: 100%; height: auto; border-radius: 14px; }
+.photo-info { margin: 10px 0 0; font-size: 12px; color: var(--muted); min-height: 18px; }
