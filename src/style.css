@@ -99,3 +99,20 @@ body {
 .metric b { font-variant-numeric: tabular-nums; }
 .metric em { margin-left: auto; font-style: normal; color: var(--muted); font-size: 12px; }
 .metric em.warn { color: var(--accent); font-weight: 600; }
+
+/* ---------------- 裁剪（二次取景） ---------------- */
+.placeholder.has-photo { position: relative; }
+.crop-layer { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.crop-box {
+  position: absolute; border: 1.5px solid #fff; cursor: move; touch-action: none;
+  box-shadow: 0 0 0 9999px rgba(20, 20, 26, .55);
+}
+.crop-handle {
+  position: absolute; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
+  background: #fff; border: 2px solid var(--ink);
+}
+.crop-handle.nw { left: -10px; top: -10px; cursor: nwse-resize; }
+.crop-handle.ne { right: -10px; top: -10px; cursor: nesw-resize; }
+.crop-handle.sw { left: -10px; bottom: -10px; cursor: nesw-resize; }
+.crop-handle.se { right: -10px; bottom: -10px; cursor: nwse-resize; }
+.crop-bar { display: flex; gap: 10px; margin-top: 10px; }
