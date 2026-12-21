@@ -2,6 +2,7 @@ import './style.css'
 import { drawScaled, fitSize, loadImageFile, readPixels, type LoadedImage } from './analysis/image'
 import { analyzeExposure, lumaFromRgba } from './analysis/exposure'
 import { grayFromRgba, laplacianVariance } from './analysis/sharpness'
+import { detectHorizon } from './analysis/horizon'
 import { THRESHOLDS } from './rules/thresholds'
 import { cropToCanvas, moveCrop, resizeCrop, type CropHandle, type CropRect } from './edit/crop'
 
@@ -46,6 +47,7 @@ app.innerHTML = `
         <div class="metric"><span>平均亮度</span><b id="m-brightness">—</b><em id="m-bright-verdict"></em></div>
         <div class="metric"><span>过曝占比</span><b id="m-over">—</b><em id="m-over-verdict"></em></div>
         <div class="metric"><span>清晰度</span><b id="m-sharp">—</b><em id="m-sharp-verdict"></em></div>
+        <div class="metric"><span>地平线倾角</span><b id="m-horizon">—</b><em id="m-horizon-verdict"></em></div>
       </div>
     </section>
 
@@ -75,6 +77,8 @@ const mOver = document.querySelector<HTMLElement>('#m-over')!
 const mOverVerdict = document.querySelector<HTMLElement>('#m-over-verdict')!
 const mSharp = document.querySelector<HTMLElement>('#m-sharp')!
 const mSharpVerdict = document.querySelector<HTMLElement>('#m-sharp-verdict')!
+const mHorizon = document.querySelector<HTMLElement>('#m-horizon')!
+const mHorizonVerdict = document.querySelector<HTMLElement>('#m-horizon-verdict')!
 
 let currentUrl: string | null = null
 let currentImage: HTMLImageElement | null = null
@@ -122,11 +126,26 @@ function showImage(image: HTMLImageElement, note: string) {
   mOverVerdict.textContent = overVerdict
   mOverVerdict.classList.toggle('warn', overVerdict !== '正常')
 
-  const sharpVar = laplacianVariance(grayFromRgba(pixels.data), canvas.width, canvas.height)
-  mSharp.textContent = sharpVar.toFixed(1)
+  const gray = grayFromRgba(pixels.data)
+  const sharpVar = laplacianVariance(gray, canvas.width, canvas.height)  mSharp.textContent = sharpVar.toFixed(1)
   const sharpVerdict = sharpVar < THRESHOLDS.sharpBelow ? '偏糊' : '正常'
   mSharpVerdict.textContent = sharpVerdict
   mSharpVerdict.classList.toggle('warn', sharpVerdict !== '正常')
+
+    const horizon = detectHorizon(gray, canvas.width, canvas.height)
+  if (horizon.found) {
+    const sign = horizon.angleDeg > 0 ? '+' : ''
+    mHorizon.textContent = `${sign}${horizon.angleDeg.toFixed(1)}°`
+    const tilted = Math.abs(horizon.angleDeg) > THRESHOLDS.horizonTiltAbove
+    mHorizonVerdict.textContent = tilted
+      ? (horizon.angleDeg > 0 ? '左高右低' : '左低右高')
+      : '基本水平'
+    mHorizonVerdict.classList.toggle('warn', tilted)
+  } else {
+    mHorizon.textContent = '未检测到'
+    mHorizonVerdict.textContent = '没有明显水平线'
+    mHorizonVerdict.classList.remove('warn')
+  }
 
   analysisBox.hidden = false
 }
