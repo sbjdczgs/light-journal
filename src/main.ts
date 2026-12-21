@@ -127,7 +127,8 @@ function showImage(image: HTMLImageElement, note: string) {
   mOverVerdict.classList.toggle('warn', overVerdict !== '正常')
 
   const gray = grayFromRgba(pixels.data)
-  const sharpVar = laplacianVariance(gray, canvas.width, canvas.height)  mSharp.textContent = sharpVar.toFixed(1)
+  const sharpVar = laplacianVariance(gray, canvas.width, canvas.height)  
+  mSharp.textContent = sharpVar.toFixed(1)
   const sharpVerdict = sharpVar < THRESHOLDS.sharpBelow ? '偏糊' : '正常'
   mSharpVerdict.textContent = sharpVerdict
   mSharpVerdict.classList.toggle('warn', sharpVerdict !== '正常')
